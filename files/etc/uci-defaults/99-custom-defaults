@@ -1,11 +1,21 @@
 #!/bin/sh
 # 首次启动执行一次（/etc/uci-defaults 下的脚本跑完即被删除）
 # 由镜像构建时注入：files/etc/uci-defaults/99-custom-defaults
+#
+# 执行顺序：主题包自带的 30_luci-theme-* 先跑（注册 luci.themes 并把自己设为默认主题），
+# 本文件编号 99 在它们之后，所以这里的 mediaurlbase 才是最终生效值。
 
-uci -q set system.@system[0].hostname='openwrt-gw'
+# 主机名（改这一行即可；会显示在 LuCI 标题栏和登录页）
+uci -q set system.@system[0].hostname='owrt-gw'
 uci -q set system.@system[0].timezone='HKT-8'
 uci -q set system.@system[0].zonename='Asia/Hong_Kong'
 uci -q commit system
+
+# 默认主题固定成 Argon（装了 Argon 才设；没装就交给 LuCI 自己回退）
+if [ -n "$(uci -q get luci.themes.Argon)" ]; then
+  uci -q set luci.main.mediaurlbase='/luci-static/argon'
+  uci -q commit luci
+fi
 
 # 冒烟测试标记：写 kernel log —— 串口 ttyS0 一定看得到。
 # scripts/smoke-qemu.sh 靠这行证明「注入的文件确实在真机上执行了」。

@@ -42,6 +42,16 @@ htop
 # ---------- 虚拟机客户机代理 ----------
 qemu-ga
 
+# ---------- 第三方 LuCI 主题 ----------
+# 官方 feed 没有；apk 由 scripts/prepare.sh 按 config/theme-apks.txt 下载并校验后放进 ImageBuilder/packages/
+luci-theme-argon
+luci-app-argon-config
+luci-i18n-argon-config-zh-cn
+luci-theme-aurora
+luci-theme-vantage
+luci-app-vantage
+luci-i18n-vantage-zh-cn
+
 # ---------- 网关整形（做真网关 / 软路由时有用）----------
 sqm-scripts
 luci-app-sqm

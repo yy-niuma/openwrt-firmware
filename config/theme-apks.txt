@@ -1,0 +1,18 @@
+# 第三方 LuCI 主题安装包 —— 官方 feed 里没有，由 scripts/prepare.sh 从各自 GitHub Release 下载
+# 格式：文件名|下载 URL|sha256        列之间用 | 分隔；# 注释与空行忽略
+#
+# 换版本时：改这里的 URL/文件名/sha256，并同步改 config/packages.txt 里的包名
+# sha256 校验故意写死 —— 上游重新发包会导致校验失败，必须人工确认后再更新
+#
+# ---- Argon（jerrykuku/luci-theme-argon v3.2.3）----
+luci-theme-argon-3.2.3-r1.apk|https://github.com/jerrykuku/luci-theme-argon/releases/download/v3.2.3/luci-theme-argon-3.2.3-r1.apk|26ca08c4dc17b6be2015f36c33dd4f3480d1ec17bc91c386a0447b5bbf2cf54b
+luci-app-argon-config-3.2.3-r1.apk|https://github.com/jerrykuku/luci-theme-argon/releases/download/v3.2.3/luci-app-argon-config-3.2.3-r1.apk|0febe1c2513ac0888c7a89251aa915cc72470586e9de1026151eb6e766785995
+luci-i18n-argon-config-zh-cn-3.2.3-r1.apk|https://github.com/jerrykuku/luci-theme-argon/releases/download/v3.2.3/luci-i18n-argon-config-zh-cn-3.2.3-r1.apk|e7a573f89d9e1a09295547d8df13867d237504e8b0fe5363ab953d5f4f571955
+
+# ---- Aurora（eamonxg/luci-theme-aurora v1.4.0）----
+luci-theme-aurora-1.4.0-r20260920.apk|https://github.com/eamonxg/luci-theme-aurora/releases/download/v1.4.0/luci-theme-aurora-1.4.0-r20260920.apk|05f9015e0a4e2859f6a153f69e472f2984481490d4ce6db19b8a41bba7264f1e
+
+# ---- Vantage（anothaDev/luci-theme-vantage v1.5.1）----
+luci-theme-vantage-1.5.1-r1.apk|https://github.com/anothaDev/luci-theme-vantage/releases/download/v1.5.1/luci-theme-vantage-1.5.1-r1.apk|4c0479302e2780f5b0cb8211f60c00951875e6fdc7c45bf75d65c3b6d8894d77
+luci-app-vantage-1.5.1-r1.apk|https://github.com/anothaDev/luci-theme-vantage/releases/download/v1.5.1/luci-app-vantage-1.5.1-r1.apk|6f0b9f2b8825a5309c9061aba9cfadc7a739fb99e0ffbc66cfcd108a9f157e53
+luci-i18n-vantage-zh-cn-1.5.1-r1.apk|https://github.com/anothaDev/luci-theme-vantage/releases/download/v1.5.1/luci-i18n-vantage-zh-cn-1.5.1-r1.apk|4957b05a6097726823ef8dcdba6089acfe2210e22cb43e6dc894e8b61c07ea49

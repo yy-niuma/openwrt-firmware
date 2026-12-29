@@ -20,6 +20,7 @@ cat > "$OUT" <<EOF
 | 根分区 | ${ROOTFS_PARTSIZE} MB |
 | OpenClash | \`${OC_VERSION}\`（\`${OC_APK}\`） |
 | OpenClash sha256 | \`${OC_SHA256}\` |
+| LuCI 主题 | \`argon\` / \`aurora\` / \`vantage\`（默认 argon，可在 系统→系统→语言和界面→设计 里切换） |
 | 构建批次 | 第 ${RUN_NUM} 次运行，commit \`${GIT_SHA_SHORT}\` |
 
 ### 刷写
@@ -48,6 +49,7 @@ sha256sum -c sha256sums
 | \`*.bom.cdx.json\` | SBOM（CycloneDX） |
 | \`sha256sums\` | 全部产物的 sha256 |
 | \`${OC_APK}\` | OpenClash 原始安装包（离线重装/对齐版本用） |
+| \`luci-theme-*.apk\` | 第三方主题原始安装包（argon / aurora / vantage，离线重装用） |
 | \`packages.txt\` | 本次构建的包清单输入 |
 
 ### 包清单（构建输入）

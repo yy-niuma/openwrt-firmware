@@ -25,6 +25,11 @@ luci-app-ttyd
 ttyd
 luci-app-attendedsysupgrade
 qemu-ga
+luci-theme-argon
+luci-app-argon-config
+luci-theme-aurora
+luci-theme-vantage
+luci-app-vantage
 
 [forbidden]
 dnsmasq

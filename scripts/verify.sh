@@ -46,6 +46,11 @@ tar -tzf "$ROOTFS_TAR" > "$ROOTFS_LIST"
 for p in './etc/uci-defaults/99-custom-defaults' './etc/init.d/openclash' './etc/openclash/Country.mmdb' './etc/config/openclash' './usr/share/openclash/openclash.sh'; do
   if grep -qxF "$p" "$ROOTFS_LIST"; then ok "rootfs 内含 $p"; else bad "rootfs 缺 $p"; fi
 done
+# 第三方主题：静态资源目录 + 各自的 uci-defaults 注册脚本（注册进 luci.themes，才能在下拉框里选）
+for t in argon aurora vantage; do
+  if grep -q "^\./www/luci-static/$t/" "$ROOTFS_LIST"; then ok "主题静态资源 /www/luci-static/$t 在 rootfs 里"; else bad "rootfs 缺 /www/luci-static/$t"; fi
+  if grep -qxF "./etc/uci-defaults/30_luci-theme-$t" "$ROOTFS_LIST"; then ok "主题注册脚本 30_luci-theme-$t 在 rootfs 里"; else bad "rootfs 缺 30_luci-theme-$t"; fi
+done
 tar -xzOf "$ROOTFS_TAR" ./etc/banner > "$WORK_DIR/banner.txt" 2>/dev/null || true
 if grep -q '云编译' "$WORK_DIR/banner.txt"; then
   ok "/etc/banner 已替换为自定义版本"

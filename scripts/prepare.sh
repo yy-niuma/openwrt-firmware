@@ -100,6 +100,31 @@ log "OpenClash apk sha256 = $APK_SHA"
 
 cp -f "$APK_PATH" "$IB_DIR/packages/$APK_NAME"
 
+# ---------------- 3b. 第三方 LuCI 主题 apk ----------------
+# 清单在 config/theme-apks.txt（文件名|URL|sha256），哈希写死，对不上直接失败
+THEME_LIST="$ROOT_DIR/config/theme-apks.txt"
+THEME_DIR="$WORK_DIR/theme-apks"
+mkdir -p "$THEME_DIR"
+THEME_APKS=""
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in ''|'#'*) continue ;; esac
+  IFS='|' read -r tf_name tf_url tf_sha <<< "$line"
+  [ -n "$tf_name" ] && [ -n "$tf_url" ] && [ -n "$tf_sha" ] || die "theme-apks.txt 行格式不对: $line"
+  if [ -f "$THEME_DIR/$tf_name" ]; then
+    log "复用已下载的 $tf_name"
+  else
+    log "下载 $tf_name"
+    curl -fL --retry 3 -m 300 -o "$THEME_DIR/$tf_name" "$tf_url" || die "主题包 $tf_name 下载失败"
+  fi
+  echo "$tf_sha  $tf_name" | ( cd "$THEME_DIR" && sha256sum -c - ) >/dev/null 2>&1 \
+    || die "主题包 $tf_name 哈希不匹配（上游重新发包？确认后更新 config/theme-apks.txt）"
+  cp -f "$THEME_DIR/$tf_name" "$IB_DIR/packages/$tf_name"
+  THEME_APKS="$THEME_APKS $tf_name"
+done < "$THEME_LIST"
+THEME_APKS="${THEME_APKS# }"
+[ -n "$THEME_APKS" ] || die "config/theme-apks.txt 没有解析出任何主题包"
+log "主题包：$THEME_APKS"
+
 # ---------------- 4. 落盘 versions.env ----------------
 OUT_DIR="${OUT_DIR:-$WORK_DIR/out}"
 cat > "$WORK_DIR/versions.env" <<EOF
@@ -107,6 +132,7 @@ OWRT_VERSION=${OWRT_VER}
 OC_VERSION=${OC_VER}
 OC_APK=${APK_NAME}
 OC_SHA256=${APK_SHA}
+THEME_APKS=${THEME_APKS}
 IB_DIR=${IB_DIR}
 OUT_DIR=${OUT_DIR}
 ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE}

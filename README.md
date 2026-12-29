@@ -14,6 +14,7 @@
 | --- | --- |
 | `config/build.env` | 目标平台与版本号 |
 | `config/packages.txt` | 打进固件的包清单（可选包池见 `packages.optional.txt`） |
+| `config/theme-apks.txt` | 第三方主题 apk 的下载地址与 sha256（Argon / Aurora / Vantage） |
 | `files/` | 注入镜像的文件，按镜像内路径摆放 |
 | `scripts/` | prepare / build / verify / smoke-qemu / release-notes |
 | `.github/workflows/build-firmware.yml` | 工作流本体 |
