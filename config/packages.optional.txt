@@ -1,0 +1,18 @@
+# 可选包池 —— 想加哪个就把它复制进 config/packages.txt（行内 # 之后是说明，不要一起抄）
+# 均已核对存在于 OpenWrt 25.12.7 x86_64 feed
+
+# ---------- 文件共享 / 备份 ----------
+luci-app-samba4                 # SMB 共享 + LuCI
+luci-app-wol                    # 网络唤醒
+
+# ---------- 上行安防 / 加速 ----------
+luci-app-https-dns-proxy        # DNS-over-HTTPS 客户端
+luci-app-upnp                   # UPnP/NAT-PMP 端口映射
+miniupnpd-nftables              # 上面那个的守护进程（nftables 版）
+luci-app-ddns                   # 动态域名
+
+# ---------- 想再瘦身时可考虑剔掉的（当前默认装）----------
+# sqm-scripts  luci-app-sqm      # 不做 QoS 整形就删
+# htop                           # 不用 top 看负载就删
+# nano                           # 习惯 vi 就删
+# qemu-ga                        # 不用 guest agent 就删

@@ -1,0 +1,31 @@
+# scripts/verify.sh 的断言清单
+# [required] 段：产物 manifest 里必须存在
+# [forbidden] 段：产物 manifest 里必须不存在
+
+[required]
+luci-app-openclash
+luci
+luci-base
+luci-compat
+bash
+curl
+ca-bundle
+unzip
+ipset
+ip-full
+ruby
+ruby-yaml
+kmod-tun
+kmod-inet-diag
+kmod-nft-tproxy
+dnsmasq-full
+luci-i18n-base-zh-cn
+luci-app-firewall
+luci-app-ttyd
+ttyd
+luci-app-attendedsysupgrade
+qemu-ga
+
+[forbidden]
+dnsmasq
+opkg

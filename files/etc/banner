@@ -1,0 +1,11 @@
+        ._______________.
+       /               \
+      |  OpenWrt 25.12   |
+      |  x86/64 + OpenClash  |
+       \_______________/
+   d00d.  d00d.  d00d.  d00d.  d00d.
+
+ 本固件由 GitHub Actions 云编译产出
+   target : x86/64  (generic)
+   刷写   : openwrt-*-x86-64-generic-*.img.gz（dd / 虚拟化平台导入磁盘）
+   登录   : 首次启动无密码 —— 请立刻 passwd 设置 root 口令

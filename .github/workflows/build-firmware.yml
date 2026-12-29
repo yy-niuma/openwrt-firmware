@@ -1,0 +1,186 @@
+name: build-firmware
+
+# OpenWrt x86/64 (generic) + OpenClash 云编译
+
+on:
+  workflow_dispatch:
+    inputs:
+      openwrt_version:
+        description: 'OpenWrt 版本：留空=用 config/build.env；latest=取上游最新'
+        required: false
+        default: ''
+      openclash_version:
+        description: 'OpenClash 版本：留空=用 config/build.env；latest=取上游最新'
+        required: false
+        default: ''
+      rootfs_partsize:
+        description: '根分区大小 MB：留空=用 config/build.env（1024）'
+        required: false
+        default: ''
+      publish_release:
+        description: '构建成功后发布 GitHub Release'
+        type: boolean
+        default: true
+      qemu_smoke:
+        description: '构建后跑一次 QEMU 启动冒烟测试'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - 'config/**'
+      - 'files/**'
+      - 'scripts/**'
+      - '.github/workflows/build-firmware.yml'
+  schedule:
+    - cron: '30 20 * * 0'   # 每周一 04:30 HKT：检查上游是否有新版本
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WORK_DIR: ${{ github.workspace }}/work
+
+jobs:
+  build:
+    name: 组装镜像 (x86/64 + OpenClash)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      skip: ${{ steps.tag.outputs.skip }}
+      owrt_version: ${{ steps.prepare.outputs.owrt_version }}
+      oc_version: ${{ steps.prepare.outputs.oc_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装构建依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gawk unzip zstd file make gcc rsync
+
+      - name: 解析版本 + 下载校验 ImageBuilder/OpenClash
+        id: prepare
+        env:
+          INPUT_OPENWRT_VERSION: ${{ inputs.openwrt_version }}
+          INPUT_OPENCLASH_VERSION: ${{ inputs.openclash_version }}
+          INPUT_ROOTFS_PARTSIZE: ${{ inputs.rootfs_partsize }}
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/prepare.sh
+
+      - name: 计算 Release tag / 判断是否跳过
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          . "$WORK_DIR/versions.env"
+          tag="$TAG_BASE"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            if [ "$EVENT_NAME" = "schedule" ]; then
+              echo "上游版本组合 $tag 已发布过，本次跳过构建"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            else
+              tag="${TAG_BASE}-r${GITHUB_RUN_NUMBER}"
+              echo "同名 Release 已存在，本次改用 tag: $tag"
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 组装固件镜像
+        if: steps.tag.outputs.skip != 'true'
+        run: bash scripts/build.sh
+
+      - name: 校验产物（包清单 / 注入文件 / sha256）
+        if: steps.tag.outputs.skip != 'true'
+        run: bash scripts/verify.sh
+
+      - name: 上传构建产物
+        id: artifact
+        if: steps.tag.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ steps.tag.outputs.tag }}
+          path: |
+            work/out/*.img.gz
+            work/out/*.manifest
+            work/out/*.bom.cdx.json
+            work/out/sha256sums
+            work/out/profiles.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: 发布 Release（不可覆盖，历史版本永久保留）
+        if: |
+          steps.tag.outputs.skip != 'true' &&
+          (github.event_name != 'workflow_dispatch' || inputs.publish_release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          bash scripts/release-notes.sh
+          gh release create "$TAG" \
+            --title "OpenWrt ${OWRT_VERSION} + OpenClash ${OC_VERSION} (x86/64)" \
+            --notes-file "$WORK_DIR/release-notes.md" \
+            work/out/*.img.gz \
+            work/out/*.manifest \
+            work/out/*.bom.cdx.json \
+            work/out/sha256sums \
+            "$WORK_DIR/$OC_APK" \
+            config/packages.txt
+          gh release view "$TAG" --json tagName,url,assets \
+            --jq '"已发布: " + .url + "  附件 " + (.assets|length|tostring) + " 个"'
+
+      - name: 步骤摘要
+        if: always()
+        run: |
+          {
+            echo "### 构建结果"
+            echo "- 跳过: ${{ steps.tag.outputs.skip }}"
+            echo "- tag: ${{ steps.tag.outputs.tag }}"
+            echo "- OpenWrt: ${{ steps.prepare.outputs.owrt_version }} / OpenClash: ${{ steps.prepare.outputs.oc_version }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ -d work/out ] && ls -lh work/out >> "$GITHUB_STEP_SUMMARY" || true
+
+  smoke:
+    name: QEMU 启动冒烟测试
+    needs: build
+    if: |
+      needs.build.outputs.skip != 'true' &&
+      (github.event_name != 'workflow_dispatch' || inputs.qemu_smoke)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取回构建产物
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-${{ needs.build.outputs.tag }}
+          path: work/out
+
+      - name: 安装 QEMU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86
+
+      - name: 真机启动 + 断言
+        run: bash scripts/smoke-qemu.sh
+
+      - name: 上传串口日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: serial-log-run${{ github.run_number }}
+          path: work/serial.log
+          retention-days: 7
+          if-no-files-found: warn

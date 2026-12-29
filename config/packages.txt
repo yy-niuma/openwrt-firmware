@@ -1,0 +1,47 @@
+# 每行一个包名；# 开头与空行被忽略；以 - 开头的包表示「从默认集合里剔除」
+# 全部包名已核对存在于 OpenWrt 25.12.7 x86_64 feed（base / luci / packages / targets/x86/64/kmods）
+
+# ---------- OpenClash 本体 ----------
+# 官方 feed 里没有，由 scripts/prepare.sh 从 vernesong/OpenClash Release 下载 apk 放进 ImageBuilder 的 packages/ 目录
+luci-app-openclash
+
+# ---------- LuCI 框架 ----------
+luci
+luci-base
+luci-compat
+
+# ---------- OpenClash 运行时依赖（README「nftables / Firewall4」一档）----------
+bash
+curl
+ca-bundle
+unzip
+ipset
+ip-full
+ruby
+ruby-yaml
+kmod-tun
+kmod-inet-diag
+kmod-nft-tproxy
+# 默认集合里的 dnsmasq 与 dnsmasq-full 冲突：先剔掉再装 full
+-dnsmasq
+dnsmasq-full
+
+# ---------- 中文界面 ----------
+luci-i18n-base-zh-cn
+luci-i18n-firewall-zh-cn
+luci-i18n-ttyd-zh-cn
+
+# ---------- 管理面（OpenClash 挂掉时的备用入口）----------
+luci-app-firewall
+luci-app-ttyd
+ttyd
+luci-app-attendedsysupgrade
+nano
+htop
+
+# ---------- 虚拟机客户机代理 ----------
+qemu-ga
+
+# ---------- 网关整形（做真网关 / 软路由时有用）----------
+sqm-scripts
+luci-app-sqm

@@ -1,0 +1,34 @@
+# openwrt-firmware
+
+用 GitHub Actions 云编译 OpenWrt 固件，产物自动发布到 Release。
+
+## 用法
+
+- **手动构建**：Actions → `build-firmware` → Run workflow（OpenWrt / OpenClash 版本可留空，默认用 `config/build.env` 里的版本；填 `latest` 取上游最新）
+- **自动触发**：改动 `config/`、`files/`、`scripts/` 后 push 到 `main`
+- **定时检查**：每周自动看上游是否有新版本，有才构建
+
+## 目录
+
+| 路径 | 作用 |
+| --- | --- |
+| `config/build.env` | 目标平台与版本号 |
+| `config/packages.txt` | 打进固件的包清单（可选包池见 `packages.optional.txt`） |
+| `files/` | 注入镜像的文件，按镜像内路径摆放 |
+| `scripts/` | prepare / build / verify / smoke-qemu / release-notes |
+| `.github/workflows/build-firmware.yml` | 工作流本体 |
+
+## 产物
+
+每次成功构建发一个不可覆盖的 Release（tag 形如 `v<openwrt版本>-oc<openclash版本>`），附件含全部镜像、`*.manifest`、`sha256sums` 以及 OpenClash 原始安装包。刷写前请先 `sha256sum -c sha256sums`；首次启动没有 root 口令，登录后先 `passwd`。
+
+## 本地复现
+
+```bash
+bash scripts/prepare.sh      # 下载并校验 ImageBuilder 与 OpenClash 包
+bash scripts/build.sh        # 组装镜像 → work/out/
+bash scripts/verify.sh       # 断言包集合 / 注入文件 / 校验和
+bash scripts/smoke-qemu.sh   # 可选：QEMU 启动冒烟
+```
+
+依赖：`gawk unzip zstd make gcc rsync`（冒烟另需 `qemu-system-x86`）。

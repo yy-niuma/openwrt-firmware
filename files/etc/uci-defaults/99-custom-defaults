@@ -1,0 +1,15 @@
+#!/bin/sh
+# 首次启动执行一次（/etc/uci-defaults 下的脚本跑完即被删除）
+# 由镜像构建时注入：files/etc/uci-defaults/99-custom-defaults
+
+uci -q set system.@system[0].hostname='openwrt-gw'
+uci -q set system.@system[0].timezone='HKT-8'
+uci -q set system.@system[0].zonename='Asia/Hong_Kong'
+uci -q commit system
+
+# 冒烟测试标记：写 kernel log —— 串口 ttyS0 一定看得到。
+# scripts/smoke-qemu.sh 靠这行证明「注入的文件确实在真机上执行了」。
+echo "openclash-build: custom defaults applied" > /dev/kmsg 2>/dev/null || true
+logger -t openclash-build "custom defaults applied" 2>/dev/null || true
+
+exit 0
