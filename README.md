@@ -8,6 +8,15 @@
 - **自动触发**：改动 `config/`、`files/`、`scripts/` 后 push 到 `main`
 - **定时检查**：每周自动看上游是否有新版本，有才构建
 
+## 安装
+
+1. 到 [Releases](https://github.com/yy-niuma/openwrt-firmware/releases) 下载 `*-ext4-combined.img.gz`（BIOS 引导）或 `*-ext4-combined-efi.img.gz`（UEFI 引导）—— 这就是固件安装包
+2. `sha256sum -c sha256sums` 校验
+3. 解压后整盘写入：`gunzip xxx.img.gz && sudo dd if=xxx.img of=/dev/sdX bs=4M conv=fsync`（Proxmox / QEMU / ESXi 的导入命令见下方详细文档）
+4. 首次启动：LAN 为 `192.168.1.1`、root 无口令，登录后立刻 `passwd`
+
+详细流程（各虚拟化平台导入、升级、换主题、恢复出厂、常见问题）见 [docs/INSTALL.md](docs/INSTALL.md)。
+
 ## 目录
 
 | 路径 | 作用 |
@@ -16,6 +25,7 @@
 | `config/packages.txt` | 打进固件的包清单（可选包池见 `packages.optional.txt`） |
 | `config/theme-apks.txt` | 第三方主题 apk 的下载地址与 sha256（Argon / Aurora / Vantage） |
 | `files/` | 注入镜像的文件，按镜像内路径摆放 |
+| `docs/INSTALL.md` | 安装 / 刷写详细教程 |
 | `scripts/` | prepare / build / verify / smoke-qemu / release-notes |
 | `.github/workflows/build-firmware.yml` | 工作流本体 |
 
