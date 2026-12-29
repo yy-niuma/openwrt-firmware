@@ -128,16 +128,12 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/release-notes.sh
+          bash scripts/release-assets.sh
+          mapfile -t ASSETS < "$WORK_DIR/release-assets.list"
           gh release create "$TAG" \
             --title "OpenWrt ${OWRT_VERSION} + OpenClash ${OC_VERSION} (x86/64)" \
             --notes-file "$WORK_DIR/release-notes.md" \
-            work/out/*.img.gz \
-            work/out/*.manifest \
-            work/out/*.bom.cdx.json \
-            work/out/sha256sums \
-            "$WORK_DIR/$OC_APK" \
-            "$WORK_DIR"/theme-apks/*.apk \
-            config/packages.txt
+            "${ASSETS[@]}"
           gh release view "$TAG" --json tagName,url,assets \
             --jq '"已发布: " + .url + "  附件 " + (.assets|length|tostring) + " 个"'
 

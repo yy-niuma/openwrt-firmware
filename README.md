@@ -31,7 +31,7 @@
 
 ## 产物
 
-每次成功构建发一个不可覆盖的 Release（tag 形如 `v<openwrt版本>-oc<openclash版本>`），附件含全部镜像、`*.manifest`、`sha256sums` 以及 OpenClash 原始安装包。刷写前请先 `sha256sum -c sha256sums`；首次启动没有 root 口令，登录后先 `passwd`。
+每次成功构建发一个不可覆盖的 Release（tag 形如 `v<openwrt版本>-oc<openclash版本>`），附件只有固件镜像（`*.img.gz`）、`*.manifest`、`sha256sums` 和 `packages.txt` —— OpenClash 与主题已内置在镜像里，不再单独附 apk；SBOM、kernel.bin、rootfs.tar.gz 等中间产物放在该次 Actions 的 Artifacts（保留 30 天）。刷写前请先 `sha256sum -c sha256sums`；首次启动没有 root 口令，登录后先 `passwd`。
 
 ## 本地复现
 

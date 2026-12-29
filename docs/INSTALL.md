@@ -13,11 +13,13 @@
 | `*-squashfs-combined.img.gz` | BIOS 引导 + squashfs 根文件系统（支持 `firstboot` 一键恢复出厂） |
 | `*-squashfs-combined-efi.img.gz` | UEFI 引导 + squashfs 根文件系统 |
 | `*-ext4-rootfs.img.gz` / `*-squashfs-rootfs.img.gz` | 只有根文件系统分区（给已有 OpenWrt 升级、或单独写分区用） |
-| `sha256sums` | 全部产物的 sha256 |
+| `sha256sums` | 随附文件的 sha256（只列上面的镜像与 manifest，`sha256sum -c` 不会报缺文件） |
 | `*.manifest` | 实际进镜像的完整包清单（含版本） |
-| `*.bom.cdx.json` | SBOM（CycloneDX） |
 | `packages.txt` | 本次构建的包清单输入 |
-| `luci-app-openclash-*.apk`、`luci-theme-*.apk`、`luci-app-*.apk` | **已内置在镜像里**，单独附一份只用于离线重装 / 对齐版本，刷机不需要 |
+
+OpenClash 与 3 个主题（Argon / Aurora / Vantage）**已内置在镜像里**，不需要另装包。
+
+不在 Release 里随附、但可在该次 Actions 运行的 **Artifacts**（保留 30 天）拿到：`*.bom.cdx.json`（SBOM）、`kernel.bin`、`rootfs.tar.gz`、`profiles.json`。需要单独重装 OpenClash 或主题时，用仓库 `config/build.env` / `config/theme-apks.txt` 里记录的版本号和下载地址（附 sha256）。
 
 解压后镜像约 1.1 GB（根分区 1024 MB），所以目标磁盘 / 虚拟磁盘 **≥ 2 GB**。
 
